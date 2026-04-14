@@ -1,0 +1,265 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+<h:head>
+	<title>Principal JSF</title>
+	<h:outputStylesheet library="css" name="principal.css" />
+</h:head>
+
+<h:body>
+
+	<f:metadata>
+		<f:event type="preRenderView" listener="#{sesionBean.checkLogin}" />
+	</f:metadata>
+
+	<div class="center-container">
+		<div class="form-box">
+
+			<h:form id="mainForm">
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="5000"
+			         sticky="false" />
+				<p:tabView id="tabs">
+
+					<!-- ================= PERFIL ================= -->
+					<p:tab title="Perfil">
+
+						<h3 style="text-align: center;">Datos del Perfil</h3>
+
+						<p:panelGrid columns="2" styleClass="center-grid">
+							<h:outputText value="Nombre:" />
+							<p:inputText
+								value="#{sessionScope.usuario.nombre} #{sessionScope.usuario.apellido}"
+								disabled="true" />
+
+							<h:outputText value="Correo:" />
+							<p:inputText value="#{sessionScope.usuario.correo}"
+								disabled="true" />
+
+							<h:outputText value="Usuario:" />
+							<p:inputText value="#{sessionScope.usuario.login}"
+								disabled="true" />
+
+							<h:outputText value="Carnet:" />
+							<p:inputText value="#{sessionScope.usuario.carnet}"
+								disabled="true" />
+
+							<h:outputText value="Fecha de nacimiento:" />
+							<p:datePicker value="#{sessionScope.usuario.fechaNacimiento}"
+								disabled="true" pattern="dd.MM.yyyy" />
+						</p:panelGrid>
+
+					</p:tab>
+
+					<!-- ================= USUARIOS ================= -->
+					<p:tab title="Usuarios">
+
+						<h3 style="text-align: center;">Lista de Usuarios</h3>
+
+						<div class="center-actions">
+							<p:commandButton value="Agregar" 
+											icon="pi pi-plus"
+										    process="@this"
+										    actionListener="#{empleadoBean.nuevoUsuario}"
+										    resetValues="true"
+										    update=":mainForm:tabs:dlgUsuarioId :mainForm:tabs:messages"
+										    oncomplete="PF('dlgUsuario').show()" />
+						</div>
+
+						<p:dataTable id="tablaUsuarios"
+							value="#{empleadoBean.listaEmpleados}" var="u" paginator="true"
+							rows="5" styleClass="center-table">
+
+							<p:column headerText="ID" rendered="false">
+					            #{u.idEmpleado}
+					        </p:column>
+							<p:column headerText="Nombre">
+						        #{u.nombre} #{u.apellido}
+						    </p:column>
+						
+							<p:column headerText="Login">
+						        #{u.usuario.login}
+						    </p:column>
+						
+							<p:column headerText="Correo">
+						        #{u.correo}
+						    </p:column>
+						
+			                <p:column headerText="Carnet">
+						        #{u.carnet}
+						    </p:column>
+						
+	                        <p:column headerText="Rol">
+						        #{u.tipoEmpleado.nombre}
+						    </p:column>
+						    <p:column headerText="ROLID" rendered="false">
+					            #{u.tipoEmpleado.idTipoEmpleado}
+					        </p:column>
+						    <p:column headerText="Acciones">
+					            <p:commandButton value="Editar" icon="pi pi-pencil"
+					                             process="@this"
+					                             resetValues="true"
+					                             actionListener="#{empleadoBean.seleccionarUsuario(u)}"
+					                             update=":mainForm:tabs:dlgUsuarioId :mainForm:tabs:messages"
+					                             oncomplete="PF('dlgUsuario').show();" />
+                                <p:commandButton value="Eliminar"
+					                             icon="pi pi-trash"
+					                             styleClass="ui-button-danger"
+					                             actionListener="#{empleadoBean.eliminar(u)}"
+					                             update=":mainForm:growl :mainForm:tabs:tablaUsuarios"
+					                             process="@this">
+					                <p:confirm header="Confirmación"
+					                           message="¿Estás seguro de eliminar este usuario #{u.usuario.login}?"
+					                           icon="pi pi-exclamation-triangle"/> 
+					            </p:commandButton>
+					        </p:column>
+						</p:dataTable>
+
+						<!-- ================= DIALOGO ================= -->
+						<p:dialog id="dlgUsuarioId" widgetVar="dlgUsuario" modal="true" resizable="false"
+							closable="false" position="center"
+							header="#{empleadoBean.modoEdicion ? 'Editar Usuario' : 'Agregar Usuario'}">
+
+							<p:messages id="messages" showDetail="true" showSummary="false"
+								style="color:red;" />
+
+							<p:panelGrid columns="4" styleClass="center-grid">
+
+								<p:outputLabel for="nombre" value="Nombre:" />
+								<p:inputText id="nombre" value="#{empleadoBean.empleado.nombre}"
+									required="true" requiredMessage="El nombre es obligatorio." />
+
+								<p:outputLabel for="apellido" value="Apellido:" />
+								<p:inputText id="apellido"
+									value="#{empleadoBean.empleado.apellido}" required="true"
+									requiredMessage="El apellido es obligatorio." />
+
+								<p:outputLabel for="email" value="Email:" />
+								<p:inputText id="email" value="#{empleadoBean.empleado.correo}"
+									required="true" requiredMessage="El correo es obligatorio." />
+
+								<p:outputLabel for="fecha" value="Fecha de nacimiento:" />
+								<p:datePicker id="fecha"
+									value="#{empleadoBean.empleado.fechaNacimiento}"
+									required="true"
+									requiredMessage="La fecha de nacimiento es obligatoria."
+									pattern="dd.MM.yyyy" />
+
+								<p:outputLabel for="carnet" value="Carnet:" />
+								<p:inputText id="carnet" value="#{empleadoBean.empleado.carnet}"
+									required="true" requiredMessage="El carnet es obligatorio." />
+
+								<p:outputLabel for="rol" value="Rol:" />
+								<p:selectOneMenu id="rol"
+									value="#{empleadoBean.empleado.tipoEmpleado.idTipoEmpleado}"
+									required="true" requiredMessage="Debe seleccionar un rol.">
+									<f:selectItem itemLabel="Seleccione un rol" itemValue="#{null}"
+										noSelectionOption="true" />
+									<f:selectItem itemLabel="Administrador" itemValue="1" />
+									<f:selectItem itemLabel="Normal" itemValue="2" />
+								</p:selectOneMenu>
+
+							</p:panelGrid>
+
+							<div class="dialog-buttons" style="margin-top: 1em;">
+
+								<p:commandButton value="Insertar"
+									rendered="#{!empleadoBean.modoEdicion}" 
+									process="@form"
+									update=":mainForm:tabs:tablaUsuarios :mainForm:tabs:messages"
+									oncomplete="if (!args.validationFailed) PF('confirmInsert').show();"
+									styleClass="ui-button-success" style="width:100%" />
+
+								<p:commandButton value="Actualizar"
+									rendered="#{empleadoBean.modoEdicion}" 
+									process="@form"
+									update=":mainForm:tabs:tablaUsuarios :mainForm:tabs:messages"
+									oncomplete="if (!args.validationFailed) PF('confirmUpdate').show();"
+									styleClass="ui-button-secondary"
+									style="margin-top:10px;width:100%" />
+
+								<p:commandButton value="Cancelar" type="button"
+									onclick="PF('dlgUsuario').hide()" styleClass="ui-button-danger"
+									style="width:100%" />
+									
+									<p:confirmDialog widgetVar="confirmInsert"
+						                     appendTo="@(body)"
+						                     header="Confirmación"
+						                     message="¿Deseas agregar este nuevo registro?"
+						                     icon="pi pi-info-circle"
+						                     showEffect="fade"
+						                     hideEffect="fade"
+						                     closable="false"
+						                     global="false"
+						                     modal="true">
+						
+							      <p:commandButton value="Sí"
+							                       icon="pi pi-check"
+							                       action="#{empleadoBean.insertar}"
+							                       update=":mainForm:tabs:tablaUsuarios :mainForm:tabs:messages"
+							                       process="@form"
+							                       oncomplete="PF('confirmInsert').hide();" />
+							
+							      <p:commandButton value="No"
+							                       icon="pi pi-times"
+							                       onclick="PF('confirmInsert').hide()"
+							                       type="button"
+							                       styleClass="ui-button-secondary" />
+						    </p:confirmDialog>
+						    
+						    <p:confirmDialog widgetVar="confirmUpdate"
+						                     appendTo="@(body)"
+						                     header="Confirmación"
+						                     message="¿Deseas actualizar este registro?"
+						                     icon="pi pi-info-circle"
+						                     showEffect="fade"
+						                     hideEffect="fade"
+						                     closable="false"
+						                     global="false"
+						                     modal="true">
+						
+							      <p:commandButton value="Sí"
+							                       icon="pi pi-check"
+							                       action="#{empleadoBean.actualizar}"
+							                       update=":mainForm:tabs:tablaUsuarios :mainForm:tabs:messages"
+							                       process="@form"
+							                       oncomplete="PF('confirmUpdate').hide();" />
+							
+							      <p:commandButton value="No"
+							                       icon="pi pi-times"
+							                       onclick="PF('confirmUpdate').hide()"
+							                       type="button"
+							                       styleClass="ui-button-secondary" />
+						    </p:confirmDialog>
+							</div>
+
+						</p:dialog>
+						<p:confirmDialog global="true" showEffect="fade" hideEffect="fade" widgetVar="confirmDialog">
+						    <p:commandButton value="Sí" type="button" styleClass="ui-confirmdialog-yes ui-button-danger" icon="pi pi-check" />
+						    <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times" />
+						</p:confirmDialog>
+
+					</p:tab>
+
+					<!-- ================= CONFIG ================= -->
+					<p:tab title="Configuración">
+						<p:commandButton value="Cerrar sesión" icon="pi pi-sign-out"
+							styleClass="ui-button-danger" action="#{sesionBean.cerrarSesion}"
+							ajax="false" immediate="true" />
+					</p:tab>
+
+				</p:tabView>
+
+			</h:form>
+
+		</div>
+	</div>
+
+</h:body>
+</html>

@@ -1,0 +1,28 @@
+/* Centrar el formulario */
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+        }
+
+        .login-container {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        .login-box .ui-inputfield,
+		.login-box .ui-password,
+		.login-box .ui-button {
+		    width: 100% !important;
+		    box-sizing: border-box;
+		}
